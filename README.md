@@ -21,9 +21,8 @@ aoe plugin install gh:agent-of-empires/plugin-cron
 The host runs the manifest's `[[runtime.build]]` step at install time
 (`cargo build --release` into `.aoe-build/`) and then launches the
 plugin-relative worker. Manage the plugin from the TUI, the web dashboard, or
-`aoe plugin {enable,disable,update}`. It needs host `api_version` 11, first
-available in Agent of Empires 1.14. The manifest accepts host versions
-`>=1.14.0, <2.0.0`.
+`aoe plugin {enable,disable,update}`. It needs host `api_version` 11. The
+manifest accepts Agent of Empires `>=1.14.0, <2.0.0`.
 
 ## Configure jobs
 
