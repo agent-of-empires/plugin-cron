@@ -158,6 +158,36 @@ mod tests {
     }
 
     #[test]
+    fn persisted_projectless_job_creates_scratch_session() {
+        let job = json!({
+            "id": "scratch", "name": "nightly", "schedule": "0 3 * * *",
+            "agent_id": "claude", "prompt": "run nightly"
+        });
+        // The optional setting can be absent, explicitly empty, or contain
+        // only blank entries. Each saved form must launch a scratch session.
+        for projects in [None, Some(json!([])), Some(json!(["", "  "]))] {
+            let mut stored = job.clone();
+            if let Some(paths) = projects {
+                stored["project_paths"] = paths;
+            }
+            let config = Mock::new(json!({ "value": [stored], "revision": 1 }));
+            let jobs = fetch_jobs(&config).unwrap();
+            assert_eq!(jobs.len(), 1);
+
+            let host = Mock::new(json!({ "session_id": "s1", "created": true }));
+            let outcome = create_session(&host, &jobs[0], "k").unwrap();
+            assert_eq!(outcome.session_id, "s1");
+            assert!(outcome.created);
+            let (method, params) = host.last.borrow().clone().unwrap();
+            assert_eq!(method, "sessions.create");
+            assert!(params.get("project_path").is_none());
+            assert!(params.get("extra_project_paths").is_none());
+            assert_eq!(params["initial_turn"]["text"], "run nightly");
+            assert_eq!(params["idempotency_key"], "scratch:k");
+        }
+    }
+
+    #[test]
     fn create_session_builds_minimal_params() {
         let mock = Mock::new(json!({ "session_id": "s1", "created": true }));
         let out = create_session(&mock, &job(), "2026-07-20T03:00").unwrap();
