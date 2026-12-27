@@ -21,8 +21,9 @@ aoe plugin install gh:agent-of-empires/plugin-cron
 The host runs the manifest's `[[runtime.build]]` step at install time
 (`cargo build --release` into `.aoe-build/`) and then launches the
 plugin-relative worker. Manage the plugin from the TUI, the web dashboard, or
-`aoe plugin {enable,disable,update}`. It needs `api_version` 9, so an Agent of
-Empires host older than 1.13 refuses the install.
+`aoe plugin {enable,disable,update}`. It needs host `api_version` 11, first
+available in Agent of Empires 1.14. The manifest accepts host versions
+`>=1.14.0, <2.0.0`.
 
 ## Configure jobs
 
@@ -36,14 +37,17 @@ is one job:
 | Agent | Which agent runs the session. |
 | Model | Model override; empty for the agent default. |
 | Approval mode | ACP approval mode. See the security note below. |
-| Project | Project the session runs in. Required. |
-| Prompt | Delivered to the session's first turn. |
+| Projects | Optional. Select none for a scratch (project-less) session, one for a single repo, or multiple for a multi-repo session. |
+| Sandbox | Run the session inside the host sandbox (off by default); requires a container runtime on the daemon host. |
+| Prompt | Delivered to the session's first turn; can span multiple lines. |
 | Group | Session group the scheduled sessions are filed under (default `Scheduled`). |
 | Enabled | Whether the scheduler fires this job. |
 
 The agent, model, mode, and project pickers are populated by the host from its
-own catalogs. Scheduled sessions land in their own group so they do not mix with
-interactive ones.
+own catalogs. When projects are selected, the first is the primary repo and
+any remaining projects become additional repos. Leaving Projects empty creates
+a scratch session without a repository. Scheduled sessions land in their own
+group so they do not mix with interactive ones.
 
 ## Scheduling behavior
 
