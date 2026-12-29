@@ -16,7 +16,8 @@ repos:
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
-        args: [--strict, --verbose]
+        args: [--strict, --verbose, feat, fix, perf, security, revert,
+               chore, build, ci, docs, style, refactor, test]
   - repo: local
     hooks:
       - id: cargo-fmt
