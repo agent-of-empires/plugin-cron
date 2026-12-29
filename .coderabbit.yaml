@@ -1,9 +1,5 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-#
-# CodeRabbit configuration. Comment-only, pre-merge gates at `warning`. Linters
-# that CI already runs (clippy, rustfmt) are left to CI to avoid duplicate
-# signal; CodeRabbit runs only the checks CI does not cover.
-
+inheritance: true
 language: en-US
 
 reviews:
