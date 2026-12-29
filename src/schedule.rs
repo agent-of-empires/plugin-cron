@@ -8,6 +8,7 @@
 //! [`next_due`] / [`plan_tick`]; the worker passes the daemon host's local time.
 //! Standard 5-field expressions (min hour dom mon dow).
 
+use croner::parser::{CronParser, Seconds};
 use serde::Deserialize;
 
 /// Group scheduled sessions land in by default, so they do not muddle with
@@ -74,7 +75,12 @@ pub fn next_due<Tz: chrono::TimeZone>(
     last_check: &chrono::DateTime<Tz>,
     now: &chrono::DateTime<Tz>,
 ) -> Option<chrono::DateTime<Tz>> {
-    let cron = croner::Cron::new(schedule).parse().ok()?;
+    let cron = CronParser::builder()
+        .seconds(Seconds::Disallowed)
+        .sloppy_ranges(true)
+        .build()
+        .parse(schedule)
+        .ok()?;
     let next = cron.find_next_occurrence(last_check, false).ok()?;
     if next <= *now {
         Some(next)
@@ -243,13 +249,10 @@ mod tests {
 
     #[test]
     fn next_due_collapses_multiple_occurrences_to_one() {
-        // every 10 min; window (08:00, 08:35] has 08:10/08:20/08:30 -> only 08:10.
-        let got = next_due(
-            "*/10 * * * *",
-            &utc(2026, 7, 16, 8, 0),
-            &utc(2026, 7, 16, 8, 35),
-        );
-        assert_eq!(got, Some(utc(2026, 7, 16, 8, 10)));
+        for schedule in ["*/10 * * * *", "10/10 * * * *"] {
+            let got = next_due(schedule, &utc(2026, 7, 16, 8, 0), &utc(2026, 7, 16, 8, 35));
+            assert_eq!(got, Some(utc(2026, 7, 16, 8, 10)), "{schedule}");
+        }
     }
 
     #[test]
@@ -264,10 +267,13 @@ mod tests {
 
     #[test]
     fn next_due_invalid_cron_is_none() {
-        assert_eq!(
-            next_due("nonsense", &utc(2026, 7, 16, 7, 0), &utc(2026, 7, 16, 9, 0)),
-            None
-        );
+        for schedule in ["nonsense", "0 0 8 * * *", "0 0 8 * * * 2026"] {
+            assert_eq!(
+                next_due(schedule, &utc(2026, 7, 16, 7, 0), &utc(2026, 7, 16, 9, 0)),
+                None,
+                "{schedule}"
+            );
+        }
     }
 
     #[test]
