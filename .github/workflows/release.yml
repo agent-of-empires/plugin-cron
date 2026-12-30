@@ -89,8 +89,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.resolve.outputs.sha }}
+          ref: refs/heads/main
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Select the verified main commit
+        env:
+          PINNED_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$PINNED_SHA" HEAD
+          git checkout --detach "$PINNED_SHA"
 
       - name: Validate release versions
         run: |
@@ -153,7 +162,7 @@ jobs:
       - name: Checkout verified release source without running it
         uses: actions/checkout@v7
         with:
-          ref: ${{ env.RELEASE_SHA }}
+          ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
           path: release-source
@@ -166,6 +175,7 @@ jobs:
             echo 'The draft workflow files differ from main. Do not retry with the built-in token.' >&2
             exit 1
           }
+          git -C release-source checkout --detach "$RELEASE_SHA"
 
       - name: Archive and hash the verified source
         id: archive
