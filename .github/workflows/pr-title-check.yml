@@ -1,7 +1,6 @@
 name: PR Title Check
 
-# Enforce Conventional Commits on the PR title. Squash-merge makes the title the
-# commit subject git-cliff consumes for CHANGELOG.md. Mirrors the AoE core check.
+# Use the linted PR title as the squash commit subject; Release Please reads it.
 
 on:
   # GitHub blocks pull_request_target in public repos by default since 2026-12-02.
@@ -20,7 +19,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Keep in sync with cliff.toml commit_parsers.
           types: |
             feat
             fix
@@ -39,3 +37,28 @@ jobs:
           subjectPatternError: |
             The subject "{subject}" in the PR title should start
             with a lowercase character (Conventional Commits style).
+
+  release-versions:
+    name: Validate prospective release versions
+    if: >-
+      startsWith(github.head_ref, 'release-please--') ||
+      startsWith(github.event.pull_request.title, 'chore(release): ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          path: trusted
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: candidate
+      - name: Check proposed merge tree without running candidate code
+        working-directory: candidate
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 ../trusted/scripts/check_release_version.py HEAD "$TITLE"

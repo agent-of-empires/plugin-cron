@@ -110,9 +110,7 @@ and the [plugin API reference](https://agent-of-empires.com/docs/api/plugin-api/
 
 ## Release
 
-Push a `vX.Y.Z` tag to run the release workflow: it runs checks, generates the
-changelog from conventional commits, and publishes a GitHub Release with a source
-archive and its `sha256`.
+See [Releasing](RELEASING.md) to review, publish and pin a release.
 
 ## License
 
