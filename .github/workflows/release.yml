@@ -302,7 +302,7 @@ jobs:
           # Edit AoE's trust root through the tomlkit-based updater. It exits
           # nonzero (changing nothing) if this version is already pinned to a
           # different hash, which would signal a retag, tamper, or algo drift.
-          status="$(python scripts/featured_index.py update \
+          status="$(python3 trusted/scripts/featured_index.py update \
             "aoe/${featured}" "$plugin_id" "$VERSION" "$TREE_HASH")"
 
           if [ "$status" = "unchanged" ]; then
