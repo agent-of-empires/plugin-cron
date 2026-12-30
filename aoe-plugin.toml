@@ -7,7 +7,7 @@
 
 id = "agent-of-empires.cron"
 name = "Cron"
-version = "1.0.0"
+version = "1.0.1"
 # Manifest schema / host API version. The session-driving RPCs are api_version
 # 9; the multi-select project picker (dynamic_multi_select) and optional
 # project (scratch sessions) are api_version 11.
